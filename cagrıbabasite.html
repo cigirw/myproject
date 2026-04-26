@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Stable System</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    background:#000;
+    color:white;
+    overflow:hidden;
+}
+
+/* STAR BACKGROUND */
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:0;
+}
+
+/* SIDEBAR */
+#sidebar{
+    position:fixed;
+    top:15px;
+    left:15px;
+    padding:10px 14px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(0,255,204,0.3);
+    border-radius:12px;
+    backdrop-filter:blur(12px);
+    z-index:9999;
+}
+
+#sideName{
+    color:#00ffcc;
+    font-weight:bold;
+}
+
+/* PANELS */
+.left,.right{
+    flex:1;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:2;
+}
+
+/* CARD */
+.card{
+    width:320px;
+    padding:25px;
+    border-radius:15px;
+    background:rgba(0,0,0,0.55);
+    backdrop-filter:blur(14px);
+    border:1px solid rgba(0,255,204,0.3);
+    text-align:center;
+}
+
+/* INPUT */
+input{
+    width:100%;
+    padding:12px;
+    margin:6px 0;
+    border:none;
+    border-radius:8px;
+    background:rgba(0,0,0,0.4);
+    color:white;
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    padding:12px;
+    background:#00ffcc;
+    border:none;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* MSG */
+#msg,#regMsg{
+    margin-top:10px;
+    color:#00ffcc;
+    font-size:13px;
+}
+
+/* SOCIAL */
+#social{
+    display:none;
+    width:100%;
+    height:100vh;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+/* ICON (ONLY INSTAGRAM NOW) */
+.icon{
+    width:100px;
+    height:100px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    border-radius:18px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,0,150,0.25);
+    backdrop-filter: blur(10px);
+    cursor:pointer;
+    transition:0.25s;
+}
+
+/* ICON IMAGE */
+.icon img{
+    width:50px;
+}
+
+/* HOVER */
+.icon:hover{
+    transform:translateY(-5px) scale(1.15);
+    box-shadow:0 0 25px #e1306c;
+}
+
+/* FOLLOW ANIMATION */
+@keyframes followPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.6); }
+    70% { transform: scale(0.9); }
+    100% { transform: scale(1.1); }
+}
+
+.icon.follow {
+    animation: followPop 0.4s ease;
+}
+
+/* LOADING */
+#loading{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100vh;
+    background:#000;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:99999;
+}
+
+#percent{
+    font-size:40px;
+}
+
+.bar{
+    width:300px;
+    height:10px;
+    background:#111;
+    border:1px solid #00ffcc;
+}
+
+#barFill{
+    width:0%;
+    height:100%;
+    background:#00ffcc;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<div id="sidebar">
+<div id="sideName">GUEST</div>
+</div>
+
+<!-- LOGIN -->
+<div class="left">
+<div class="card">
+<h2>LOGIN</h2>
+<input id="loginEmail" placeholder="Email">
+<input id="loginPass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="msg"></p>
+</div>
+</div>
+
+<!-- REGISTER -->
+<div class="right">
+<div class="card">
+<h2>REGISTER</h2>
+<input id="name" placeholder="Name">
+<input id="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="register()">Register</button>
+<p id="regMsg"></p>
+</div>
+</div>
+
+<!-- SOCIAL -->
+<div id="social">
+<h1>INSTAGRAM</h1>
+
+<div style="margin-top:20px;">
+<a class="icon instagram" href="https://www.instagram.com/cigirw/" target="_blank">
+    <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png">
+</a>
+</div>
+
+</div>
+
+<!-- LOADING -->
+<div id="loading">
+<div id="percent">0%</div>
+<div class="bar"><div id="barFill"></div></div>
+</div>
+
+<script>
+
+let users=[];
+
+/* REGISTER */
+function register(){
+let n=document.getElementById("name").value;
+let e=document.getElementById("email").value;
+let p=document.getElementById("pass").value;
+
+if(users.find(u=>u.email===e)){
+document.getElementById("regMsg").innerText="Bu kullanıcı zaten kayıtlı ⚠";
+return;
+}
+
+users.push({name:n,email:e,pass:p});
+document.getElementById("regMsg").innerText="Registered ✔";
+}
+
+/* LOGIN */
+function login(){
+
+let e=document.getElementById("loginEmail").value;
+let p=document.getElementById("loginPass").value;
+
+let u=users.find(x=>x.email===e && x.pass===p);
+
+if(!u){
+document.getElementById("msg").innerText="Wrong ❌";
+return;
+}
+
+document.getElementById("sideName").innerText=u.name;
+
+document.getElementById("loading").style.display="flex";
+
+let percent=0;
+
+let interval=setInterval(()=>{
+
+percent++;
+document.getElementById("percent").innerText=percent+"%";
+document.getElementById("barFill").style.width=percent+"%";
+
+if(percent>=100){
+clearInterval(interval);
+
+setTimeout(()=>{
+document.getElementById("loading").style.display="none";
+document.querySelector(".left").style.display="none";
+document.querySelector(".right").style.display="none";
+document.getElementById("social").style.display="flex";
+},500);
+
+}
+
+},20);
+}
+
+/* FOLLOW ANIMATION */
+document.querySelector(".instagram").addEventListener("click", function () {
+    this.classList.remove("follow");
+    void this.offsetWidth;
+    this.classList.add("follow");
+
+    setTimeout(() => {
+        this.classList.remove("follow");
+    }, 400);
+});
+
+/* STAR BACKGROUND */
+const canvas=document.getElementById("stars");
+const ctx=canvas.getContext("2d");
+
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let stars=[];
+for(let i=0;i<120;i++){
+stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2});
+}
+
+function draw(){
+ctx.fillStyle="rgba(0,0,0,0.3)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle="#00ffcc";
+
+for(let s of stars){
+ctx.beginPath();
+ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+ctx.fill();
+s.y+=1;
+if(s.y>canvas.height)s.y=0;
+}
+}
+setInterval(draw,30);
+
+</script>
+
+</body>
+</html>
